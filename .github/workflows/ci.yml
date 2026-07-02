@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Functional gate (unit tests)
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Fetch the SliceOps consistency validators (toolkit main)
+        # The validators expect the vendored canonical evidence.v1 schema at
+        # schemas/ next to validators.py — fetch both, preserving the layout.
+        run: |
+          mkdir -p /tmp/sliceops-validators/schemas
+          curl -fsSL --retry 3 \
+            https://raw.githubusercontent.com/SliceOps/toolkit/main/templates/consistency-validators/validators.py \
+            -o /tmp/sliceops-validators/validators.py
+          curl -fsSL --retry 3 \
+            https://raw.githubusercontent.com/SliceOps/toolkit/main/templates/consistency-validators/schemas/evidence.v1.schema.json \
+            -o /tmp/sliceops-validators/schemas/evidence.v1.schema.json
+
+      - name: Consistency validators (all checks, full evidence validation)
+        # jsonschema enables full Draft 2020-12 validation of the evidence.v1
+        # records in evidence/ (check #10); without a topic taxonomy the
+        # topic-tags check reports SKIPPED — documented behavior.
+        run: |
+          python3 -m pip install --quiet jsonschema pyyaml
+          python3 /tmp/sliceops-validators/validators.py --root . --checks all
+
+      - name: Secrets scan (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.18.4 \
+            detect --source /repo --no-git --redact --exit-code 1
