@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "sliceops.evidence/v1",
+  "evidenceId": "sl-001-adopt-sliceops",
+  "operationType": "slice-merge",
+  "status": "passed",
+  "actor": {
+    "type": "agent",
+    "id": "claude-fable-5 (directed by anrasi)"
+  },
+  "startedAt": "2026-07-02T03:20:00Z",
+  "finishedAt": "2026-07-02T03:55:00Z",
+  "artifacts": [
+    {
+      "kind": "source",
+      "id": "src-hello-py",
+      "path": "src/hello.py",
+      "hash": "d202898fb705f727203cbaf01462f4c5a6b898effbb048a3ea9775d86cf35bf0"
+    }
+  ],
+  "checks": [
+    {
+      "id": "unit-tests",
+      "category": "functional",
+      "status": "passed",
+      "severity": "critical",
+      "message": "python3 -m unittest discover -s tests: 2 tests, OK"
+    },
+    {
+      "id": "consistency-validators",
+      "category": "quality",
+      "status": "passed",
+      "severity": "error",
+      "message": "toolkit validators.py --checks all: green (topic-tags SKIPPED, no taxonomy defined)"
+    },
+    {
+      "id": "secrets-scan",
+      "category": "security",
+      "status": "passed",
+      "severity": "critical",
+      "message": "gitleaks detect --no-git: no findings"
+    }
+  ],
+  "provenance": {
+    "sliceId": "BL-01.SL-001",
+    "commitSha": "2e14d6fec698dc3ba1d02026ffac7704351d3531"
+  },
+  "decisionRefs": ["DEC-001"],
+  "redaction": {
+    "status": "not-needed",
+    "rules": ["gitleaks-default"]
+  }
+}
