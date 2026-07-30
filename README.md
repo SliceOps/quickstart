@@ -1,7 +1,7 @@
 # SliceOps Quickstart — Day 1
 
 A minimal, clonable repository that already runs on the
-[SliceOps framework](https://sliceops.org) (spec v1.1.0). Not a tutorial about
+[SliceOps framework](https://sliceops.org) (spec v2.2.0). Not a tutorial about
 the framework — a working corpus you extend. In ~30 minutes you ship one slice
 through the real loop:
 
@@ -11,29 +11,53 @@ slice  →  decision (DEC)  →  code + tests  →  evidence.v1 record  →  mer
 
 with the real gates running in CI: the [toolkit](https://github.com/SliceOps/toolkit)
 consistency validators (including schema validation of every evidence record),
-the test suite, and a secrets scan.
+the naming validator, the test suite, and a secrets scan.
+
+## How the repo is laid out
+
+The corpus lives in **`_sliceops/`** — a directory at the repo root, because this
+is a single repository (DEC-0011_1). The code stays outside it. Folder numbers are
+**canonical**, not arbitrary: the decades are reserved by the framework and mean
+the same thing in every SliceOps corpus.
+
+```
+_sliceops/                 the audit plane
+├── sliceops.json          spec pin — makes the adoption machine-detectable
+├── _index.md              routes: read this first
+├── _agents.md             the behavior contract for agents
+├── 30-decisions/          DecisionRecords, FLAT (lifecycle is in the prefix)
+├── 60-execution/
+│   └── 65-in-flight/      the slice tracker
+└── 70-outcomes/
+    └── evidence/          one evidence.v1 record per merged slice
+src/ · tests/              the product — deliberately tiny
+```
+
+Absent decades (`00-context/`, `10-insights/`, `40-goals/`, …) are absent because
+this corpus has not needed them. **Presence activates**: an empty decade is not a
+missing decade, and scaffolding empty folders to look complete is an anti-pattern.
 
 ## What's already here (10 minutes — read in this order)
 
 | Artifact | File | What it shows |
 |---|---|---|
-| The adoption decision | [`10-decisions/accepted/DEC-001-adopt-sliceops.md`](10-decisions/accepted/DEC-001-adopt-sliceops.md) | A ratified DecisionRecord: frontmatter schema, lifecycle, explicit `approver` (P3) |
-| The slice ledger | [`70-execution/slice-tracker.md`](70-execution/slice-tracker.md) | One row per slice; BL-01.SL-002 is reserved for you |
-| The evidence record | [`evidence/sl-001-adopt-sliceops.evidence.json`](evidence/sl-001-adopt-sliceops.evidence.json) | A valid `evidence.v1` record: all P6 categories + the P7 security gate, hash-anchored to `src/hello.py`, pointing at the work commit |
-| The gate | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | CI fails if the corpus drifts: DEC schema, status enum, approver rule, evidence schema, tests, secrets |
+| The adoption decision | [`_sliceops/30-decisions/DEC-0001-20260702-adopt-sliceops.md`](_sliceops/30-decisions/DEC-0001-20260702-adopt-sliceops.md) | An approved DecisionRecord: frontmatter schema, prefix lifecycle, explicit `approver` (P3) |
+| The slice ledger | [`_sliceops/60-execution/65-in-flight/slice-tracker.md`](_sliceops/60-execution/65-in-flight/slice-tracker.md) | One row per slice; `SLC0002SEC01BL01` is reserved for you |
+| The evidence record | [`_sliceops/70-outcomes/evidence/slc0001sec01bl01-adopt-sliceops.evidence.json`](_sliceops/70-outcomes/evidence/slc0001sec01bl01-adopt-sliceops.evidence.json) | A valid `evidence.v1` record: all P6 categories + the P7 security gate, hash-anchored to `src/hello.py`, pointing at the work commit |
+| The gate | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | CI fails if the corpus drifts: DEC schema, status enum, approver rule, naming grammar, evidence schema, tests, secrets |
 | The product | [`src/hello.py`](src/hello.py) + [`tests/`](tests/) | Deliberately tiny — the audit plane is the subject here |
 
 Verify the evidence yourself (third-party verification is the point):
 
 ```bash
-# the artifact hash in the evidence record is recomputable
 shasum -a 256 src/hello.py
-# the record validates against the canonical schema at its $id
-pip install jsonschema check-jsonschema 2>/dev/null || pip install jsonschema
+```
+
+```bash
 python3 -c "
 import json, urllib.request, jsonschema
 schema = json.load(urllib.request.urlopen('https://sliceops.org/schemas/evidence/evidence.v1.schema.json'))
-record = json.load(open('evidence/sl-001-adopt-sliceops.evidence.json'))
+record = json.load(open('_sliceops/70-outcomes/evidence/slc0001sec01bl01-adopt-sliceops.evidence.json'))
 jsonschema.Draft202012Validator(schema).validate(record)
 print('valid evidence.v1 record')
 "
@@ -43,51 +67,71 @@ print('valid evidence.v1 record')
 
 Use this repo as a template (button above) or clone it, then:
 
-1. **Claim the slice.** In `70-execution/slice-tracker.md`, fill the
-   `BL-01.SL-002` row: today's date, your scope (suggestion: add a
+1. **Claim the slice.** In `_sliceops/60-execution/65-in-flight/slice-tracker.md`,
+   fill the `SLC0002SEC01BL01` row: today's date, your scope (suggestion: add a
    `farewell(name)` function), status note.
-2. **Write the decision first.** Copy `DEC-001`'s frontmatter into
-   `10-decisions/accepted/DEC-002-<your-slug>.md`. Set `status: proposed`,
-   `originating_slice: BL-01.SL-002`, and write TL;DR / Context / Decision /
-   Consequences in a few lines each. Decision-first: the DEC exists before the
-   code.
+2. **Write the decision first.** Copy `DEC-0001`'s frontmatter into
+   `_sliceops/30-decisions/DEC-P-0002-<today>-<your-slug>.md` — note the
+   **`DEC-P-` prefix**: that *is* the pending state, so the folder stays flat.
+   Set `status: pending`, `originating_slice: SLC0002SEC01BL01`, and write
+   TL;DR / Context / Decision / Consequences in a few lines each. Decision-first:
+   the DEC exists before the code.
 3. **Ship the change.** Implement it in `src/`, add a test in `tests/`, and run
    `python3 -m unittest discover -s tests` from the repo root until green.
-4. **Ratify.** Flip the DEC to `status: ratified` and record `approver:` — your
-   handle. Single-maintainer self-ratification is fine **because it is recorded**
-   (P3, spec v1.1.0); with two maintainers, approver must differ from owner.
-5. **Emit the evidence.** Copy `evidence/sl-001-adopt-sliceops.evidence.json` to
-   `evidence/sl-002-<your-slug>.evidence.json` and update: `evidenceId`, the
-   check results you actually ran, `decisionRefs: ["DEC-002"]`,
-   `provenance.sliceId: "BL-01.SL-002"`, `provenance.commitSha` = the SHA of
-   your work commit (`git rev-parse --short=40 HEAD` after committing the work,
-   then commit the record — evidence points at the work it evidences), and the
-   `artifacts[].hash` = `shasum -a 256` of the file you touched.
+4. **Approve.** Rename `DEC-P-0002-…` → `DEC-0002-…` (same number, same date —
+   only the prefix moves), set `status: approved`, and record `approver:` — your
+   handle. Single-maintainer self-approval is fine **because it is recorded**
+   (P3, DEC-0005); with two maintainers, approver must differ from owner.
+5. **Emit the evidence.** Copy the existing record to
+   `_sliceops/70-outcomes/evidence/slc0002sec01bl01-<your-slug>.evidence.json` and
+   update: `evidenceId` (lowercase — the schema requires it), the check results
+   you actually ran, `decisionRefs: ["DEC-0002"]`,
+   `provenance.sliceId: "SLC0002SEC01BL01"`, `provenance.commitSha` = the SHA of
+   your work commit (`git rev-parse HEAD` after committing the work, then commit
+   the record — evidence points at the work it evidences), and `artifacts[].hash`
+   = `shasum -a 256` of the file you touched.
 6. **Open the PR.** CI runs the whole gate. If your DEC is missing a field, its
-   status is off-enum, a ratified DEC lacks an approver, or your evidence record
-   doesn't validate — the build fails. That is the framework working.
+   status is off-enum, an approved DEC lacks an approver, your filename breaks the
+   naming grammar, or your evidence record doesn't validate — the build fails.
+   That is the framework working.
 
 ## What the gate enforces
 
 - **Consistency validators** (fetched from the toolkit, all checks): DEC
-  frontmatter schema incl. the Layer-1 fields and the `approver` rule for DECs
-  ratified from 2026-07-03, status lifecycle enum, cross-reference symmetry,
-  count coherence, CI cost hygiene, and **evidence-schema**: every
-  `evidence/*.evidence.json` validated against the canonical `evidence.v1`
-  schema (a `slice-merge` record must carry functional, quality and security
-  checks, a decision ref, and slice + commit provenance — the schema enforces
-  it, not convention).
+  frontmatter schema incl. the Layer-1 fields and the `approver` rule, status
+  lifecycle enum, cross-reference symmetry, counter atomicity, count coherence,
+  CI cost hygiene, and **evidence-schema**: every `*.evidence.json` validated
+  against the canonical `evidence.v1` schema (a `slice-merge` record must carry
+  functional, quality and security checks, a decision ref, and slice + commit
+  provenance — the schema enforces it, not convention).
+- **Naming validator** — the universal grammar `PREFIX-NNNN-YYYYMMDD-slug`,
+  retired prefixes, lifecycle subfolders under decisions, and prefix/status
+  mismatches.
 - **Unit tests** — the functional evidence your record attests to.
 - **gitleaks** — the P7 secrets gate (secrets never enter code or evidence).
 
-The topic-tags check reports SKIPPED here (this corpus defines no topic
-taxonomy yet) — visible, documented, not hidden.
+The topic-tags check reports SKIPPED here (this corpus defines no topic taxonomy
+yet) — visible, documented, not hidden.
+
+## Migrated to v2 on 2026-07-30
+
+This repo was authored against spec v1.1.0 and kept pre-v2 forms after v2.0.0
+landed: `10-decisions/accepted/` and `rfcs/`, `70-execution/`, three-digit counters
+(`DEC-001`), the dotted slice coordinate (`BL-01.SL-001`), and the retired
+`ratified` status. All of it is now canonical. The full before/after table is in
+[`DEC-0001`](_sliceops/30-decisions/DEC-0001-20260702-adopt-sliceops.md).
+
+If you cloned this repo before that date, the alias table in
+[`naming.md` §9](https://github.com/SliceOps/spec/blob/main/spec/latest/naming.md)
+maps every old form to its canonical one.
 
 ## Where to go next
 
 - **The spec** — principles, glossary, IP boundary:
   [github.com/SliceOps/spec](https://github.com/SliceOps/spec) ·
   [sliceops.org/framework](https://sliceops.org/framework)
+- **The layout** — the container and its decades, and why the numbers are fixed:
+  [spec/reference/project-structure](https://github.com/SliceOps/spec/tree/main/reference/project-structure)
 - **The evidence format** — prose spec + golden examples:
   [spec/reference/evidence](https://github.com/SliceOps/spec/tree/main/reference/evidence)
 - **The toolkit** — the validators this repo runs, usable on any corpus:

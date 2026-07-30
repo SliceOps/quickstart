@@ -22,9 +22,10 @@ jobs:
       - name: Functional gate (unit tests)
         run: python3 -m unittest discover -s tests -v
 
-      - name: Fetch the SliceOps consistency validators (toolkit main)
-        # The validators expect the vendored canonical evidence.v1 schema at
-        # schemas/ next to validators.py — fetch both, preserving the layout.
+      - name: Fetch the SliceOps validators (toolkit main)
+        # The consistency validators expect the vendored canonical evidence.v1
+        # schema at schemas/ next to validators.py — fetch both, preserving the
+        # layout. The naming validator is standalone.
         run: |
           mkdir -p /tmp/sliceops-validators/schemas
           curl -fsSL --retry 3 \
@@ -33,6 +34,16 @@ jobs:
           curl -fsSL --retry 3 \
             https://raw.githubusercontent.com/SliceOps/toolkit/main/templates/consistency-validators/schemas/evidence.v1.schema.json \
             -o /tmp/sliceops-validators/schemas/evidence.v1.schema.json
+          curl -fsSL --retry 3 \
+            https://raw.githubusercontent.com/SliceOps/toolkit/main/templates/naming-validator/naming_validator.py \
+            -o /tmp/sliceops-validators/naming_validator.py
+
+      - name: Naming validator (universal grammar — merge gate)
+        # One entity = one prefix; PREFIX-NNNN-YYYYMMDD-slug; blocks retired
+        # prefixes, lifecycle subfolders under decisions, prefix/status mismatch.
+        # This corpus migrated to v2 on 2026-07-30 (DEC-0001) — strict mode, no
+        # --transition tolerance, so a regression to pre-v2 forms fails here.
+        run: python3 /tmp/sliceops-validators/naming_validator.py --check _sliceops
 
       - name: Consistency validators (all checks, full evidence validation)
         # jsonschema enables full Draft 2020-12 validation of the evidence.v1

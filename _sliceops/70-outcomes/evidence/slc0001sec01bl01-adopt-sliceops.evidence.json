@@ -1,6 +1,6 @@
 {
   "schemaVersion": "sliceops.evidence/v1",
-  "evidenceId": "sl-001-adopt-sliceops",
+  "evidenceId": "slc0001sec01bl01-adopt-sliceops",
   "operationType": "slice-merge",
   "status": "passed",
   "actor": {
@@ -41,12 +41,16 @@
     }
   ],
   "provenance": {
-    "sliceId": "BL-01.SL-001",
+    "sliceId": "SLC0001SEC01BL01",
     "commitSha": "2e14d6fec698dc3ba1d02026ffac7704351d3531"
   },
-  "decisionRefs": ["DEC-001"],
+  "decisionRefs": [
+    "DEC-0001-20260702-adopt-sliceops"
+  ],
   "redaction": {
     "status": "not-needed",
-    "rules": ["gitleaks-default"]
+    "rules": [
+      "gitleaks-default"
+    ]
   }
 }
