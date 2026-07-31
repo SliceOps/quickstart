@@ -25,17 +25,22 @@ _sliceops/                 the audit plane
 ├── sliceops.json          spec pin — makes the adoption machine-detectable
 ├── _index.md              routes: read this first
 ├── _agents.md             the behavior contract for agents
+├── 00-context/  10-insights/  20-conclusions/     empty here, each with a README
 ├── 30-decisions/          DecisionRecords, FLAT (lifecycle is in the prefix)
+├── 40-goals/  50-products/                          empty here, each with a README
 ├── 60-execution/
 │   └── 65-in-flight/      the slice tracker
-└── 70-outcomes/
-    └── evidence/          one evidence.v1 record per merged slice
+├── 70-outcomes/
+│   └── evidence/          one evidence.v1 record per merged slice
+└── 99-archive/                                      empty here, immutable (R10)
 src/ · tests/              the product — deliberately tiny
 ```
 
-Absent decades (`00-context/`, `10-insights/`, `40-goals/`, …) are absent because
-this corpus has not needed them. **Presence activates**: an empty decade is not a
-missing decade, and scaffolding empty folders to look complete is an anti-pattern.
+All nine decades are present, and **each one tells you what it is for**. Open
+`40-goals/` and its README says no goals are recorded yet and what a `GOAL-` needs.
+That is the point: you read what a corpus has *not* done yet from its tree, instead
+of guessing whether a folder is missing because it is unused or because someone
+forgot (DEC-0023). **An empty decade is a declared gap, not a defect.**
 
 ## What's already here (10 minutes — read in this order)
 

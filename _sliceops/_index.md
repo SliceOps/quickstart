@@ -20,7 +20,7 @@ This repository is a **single repository (mono-repo product)**, so its corpus is
 | the product itself | `../src/`, `../tests/` — deliberately tiny; the audit plane is the subject |
 | the gate | `../.github/workflows/ci.yml` |
 
-## Decades — reserved, materialize on need
+## Decades — reserved, complete, always present
 
 `00-context/` · `10-insights/` · `20-conclusions/` · **`30-decisions/`** (flat) ·
 `40-goals/` · `50-products/` · **`60-execution/`** (`61-priorities` `62-plans`
@@ -28,9 +28,10 @@ This repository is a **single repository (mono-repo product)**, so its corpus is
 **`70-outcomes/`** · `99-archive/` (immutable, R10). Decades 80/90 are free space,
 declared in `sliceops.json`'s `extensions`.
 
-Three decades carry content here; the rest are absent because this corpus has not
-needed them. **Presence activates** (DEC-0011_2) — an absent decade is not a
-missing one. Do not scaffold empty folders to look complete.
+**All nine exist, always** (DEC-0023). Each one holds a readme saying what belongs
+there, which rule is easy to get wrong there, and whether it is currently empty — so
+what this corpus has *not* done yet is readable from the tree instead of guessed from
+an absence. **An empty decade is a declared gap, not a defect.**
 
 Reserved semantics: [naming.md §7](https://github.com/SliceOps/spec/blob/main/spec/latest/naming.md)
 in the spec repository.
